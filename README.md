@@ -1,5 +1,7 @@
 # Agent Trader
 
+[فارسی](README_FA.md) · [Releases](https://github.com/qezawat-a/Agent-Trader/releases) · [Report an issue](https://github.com/qezawat-a/Agent-Trader/issues)
+
 **An agentic AI futures-trading app for Android.**
 A chat brain (any OpenAI-compatible LLM) that talks like a human, feels the market, and can
 actually pull the trigger on a real Bitunix USDT-M futures account — paper trading by default,
@@ -27,6 +29,28 @@ consensus gate, a TP/SL plan built around the **official** liquidation formula
 verified against the live Bitunix API, and a private WebSocket feed that streams balance,
 position, order and TP/SL updates into the chat,
 and a keyless public WebSocket market feed (tickers + price) that keeps engine prices live.
+
+## Product preview
+
+Agent Trader is designed as a dark, information-dense mobile cockpit:
+
+- **Chat** turns natural-language requests into verified read-only facts or confirmation-gated actions.
+- **Trade** exposes paper/live entries, position boards, orders, TP/SL and liquidation context.
+- **Signals** explains strategy agreement, confidence and the exact gate that blocked a trade.
+- **Control** manages engine lifecycle, scanning, reports, risk exits and notifications.
+- **Settings** keeps provider, model, Bitunix credentials and PAPER/LIVE configuration in private app storage.
+
+The release workflow produces installable debug and release APKs, an Android App Bundle when signing secrets are configured, and SHA-256 checksums. See [Releases](https://github.com/qezawat-a/Agent-Trader/releases) for published packages.
+
+### Screenshots
+
+| Control and risk | Signals |
+|---|---|
+| ![Control screen](docs/screenshots/control-paper.jpg) | ![Signals screen](docs/screenshots/signals.jpg) |
+
+![Risk controls](docs/screenshots/control-risk.jpg)
+
+These are real application screenshots from the packaged app. Values shown are illustrative PAPER-mode state, not trading advice.
 
 ## The four screens
 
@@ -154,7 +178,7 @@ Verified against the live API and the official docs (2026-11):
   limits the docs state; retries on 10001 / 10005 / 10006 / 10009 / 40007; keys never logged.
 - **Orders** — `place_order` always sends the required `marginCoin`; `side` names the
   *position* (BUY opens long); `tradeSide` only in hedge mode; TP/SL attached with
-  `LAST_PRICE` stop type and `MARKET` order type per project rule.
+  `MARK_PRICE` stop type and `MARKET` order type per project rule.
 - **Market data** — kline (closed candles only, `endTime`+`limit` paging backwards, LAST/MARK
   price), tickers, trading pairs (precision, min volume, max leverage), funding rate and
   batch funding rates, depth (fixed gears `1|5|15|50|max`).
@@ -321,7 +345,7 @@ and `settings trade` always show the current configured values.
 The repo builds with standard Gradle (no wrapper checked in; CI installs Gradle 8.14.3):
 
 ```bash
-gradle :app:testDebugUnitTest   # 408 JVM unit tests
+gradle :app:testDebugUnitTest   # JVM unit tests
 gradle :app:assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
 gradle :app:assembleRelease     # signed when KEYSTORE_* env/secrets are set
 ```
@@ -340,7 +364,7 @@ runs the unit tests and publishes a GitHub release with checksums.
 ## Project layout
 
 ```
-app/src/main/kotlin/com/codeassist/agenttrader/
+app/src/main/kotlin/com/bitunix/agenttrader/
 ├── agent/      AgentBrain (prompt, mood, tools) · SelfRepair · ModelClient · CommandRouter
 ├── bitunix/    BitunixRest (signed REST) · BitunixWs (public + private feed)
 ├── trader/     Engine (paper/live) · Signals (37 strategies) · MarketMood
@@ -381,9 +405,10 @@ restored is the trading loop — after a restart you tap *Trading* to start trad
 ## Roadmap
 
 - Place the 1R–4R ladder as real partial TP/SL orders after a live fill.
-- Public market channels on the WebSocket feed (kline, ticker, depth) to cut REST polling.
+- Persistent agent tasks, schedules, alerts and a searchable trade journal.
+- Generated typed tools for every documented Bitunix endpoint with schema-drift tests.
 - Strategy backtesting harness over the paged kline history.
-- Optional on-device code editing: the brain proposes a patch, the app applies it and runs
+- Optional sandboxed on-device code editing: the brain proposes a patch, applies it and runs
   the build + tests before accepting it.
 
 ## Disclaimer
